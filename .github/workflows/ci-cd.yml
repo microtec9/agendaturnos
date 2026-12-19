@@ -1,5 +1,5 @@
-#semana 8 devops / preg.1 
-#pipeline de AgendaTurnos
+# semana 8 devops / preg.1
+# pipeline de AgendaTurnos
 name: ci-cd agendaturnos
 
 # se activa con push a main y con pull request
@@ -38,10 +38,8 @@ jobs:
       - run: docker compose ps
       - run: |
           for i in 1 2 3 4 5 6 7 8 9 10; do
-            if curl --fail --silent http://localhost:8080/verificacion.html; then
-              exit 0
-            fi
-            sleep 5
+            curl -sf http://localhost:8080/verificacion.html && exit 0
+            sleep 3
           done
           exit 1
       - if: always()

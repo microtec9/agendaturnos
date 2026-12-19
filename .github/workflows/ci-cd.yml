@@ -1,0 +1,41 @@
+#semana 8 devops / preg.1 
+#pipeline de AgendaTurnos
+name: ci-cd agendaturnos
+
+# se activa con push a main y con pull request
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # arma la imagen docker del portal
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t agendaturnos .
+
+  # revisa el contenido y que exista verificacion.html
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test -f src/index.html
+          test -f src/styles.css
+          test -f src/verificacion.html
+
+  # despliegue simulado, solo en main y si test paso
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d
+      - run: docker compose ps
+      - run: curl --fail http://localhost:8080/verificacion.html
+      - if: always()
+        run: docker compose down
